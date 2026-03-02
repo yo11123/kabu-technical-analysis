@@ -160,7 +160,7 @@ def _score_stock_for_quiz(df: pd.DataFrame, hide_ratio: float = 0.3) -> float:
 
 def find_interesting_stock(
     tickers: list[dict],
-    n_sample: int = 12,
+    n_sample: int = 8,
     period: str = "6mo",
     interval: str = "1d",
     hide_ratio: float = 0.3,
@@ -172,13 +172,16 @@ def find_interesting_stock(
     Returns:
         (ticker_code, ticker_name, raw_df) または None（全て失敗時）
     """
+    import time
     from modules.data_loader import fetch_stock_data
 
     sample = random.sample(tickers, min(n_sample, len(tickers)))
     best: tuple | None = None
     best_score = -999.0
 
-    for t in sample:
+    for i, t in enumerate(sample):
+        if i > 0:
+            time.sleep(0.4)  # レート制限対策
         df = fetch_stock_data(t["code"], period, interval)
         if df is None or len(df) < 40:
             continue
